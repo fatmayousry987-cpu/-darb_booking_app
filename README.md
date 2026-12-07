@@ -12,23 +12,28 @@ Flutter mobile prototype for Darb intercity bus booking. Front-end only, with da
 - English and Arabic with RTL layout, switchable from the app bar
 
 ## Project structure
+
+```
 lib/
-models/ trip.dart, route_args.dart
-screens/ search, trips, seats, passenger, summary
-widgets/ trip_card.dart
-utils/ validators.dart
-routes.dart named routes and argument passing
-app_colors.dart
+  models/     trip.dart, route_args.dart
+  screens/    search, trips, seats, passenger, summary
+  widgets/    trip_card.dart
+  utils/      validators.dart
+  routes.dart named routes and argument passing
+  app_colors.dart
 assets/
-data/trips.json
-translations/en.json, ar.json
+  data/trips.json
+  translations/en.json, ar.json
+test/
+  trip_test.dart, validators_test.dart
+```
 
 ## Run
 
 Requirements: Flutter SDK (stable channel), an Android emulator or a device.
 
 ```bash
-git clone https://github.com/fatmayousry987-cpu/-darb_booking_app.git
+git clone https://github.com/fatmayousry987-cpu/-darb_booking_app
 cd darb_booking
 flutter pub get
 flutter run
