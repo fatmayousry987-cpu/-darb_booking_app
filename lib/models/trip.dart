@@ -28,8 +28,8 @@ class Trip {
       id: json['trip_id'],
       originKey: json['origin_key'],
       destinationKey: json['destination_key'],
-      departure: DateTime.parse(json['departure_time']),
-      arrival: DateTime.parse(json['arrival_time']),
+      departure: _cairoTime(json['departure_time']),
+      arrival: _cairoTime(json['arrival_time']),
       durationMinutes: json['duration_minutes'],
       busClass: json['bus_class'],
       price: json['price_egp'],
@@ -37,4 +37,10 @@ class Trip {
       availableSeats: List<int>.from(json['available_seats']),
     );
   }
+
+  /// trips.json times are already Cairo local time, e.g. 2026-11-05T06:00:00+02:00.
+  /// Keep the wall-clock part as written instead of calling toLocal(), so every
+  /// device shows 06:00 whatever its own time zone is.
+  static DateTime _cairoTime(String raw) =>
+      DateTime.parse(raw.substring(0, 19));
 }
