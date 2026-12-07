@@ -1,17 +1,45 @@
-# darb_booking
+# Darb Booking
 
-A new Flutter project.
+Flutter mobile prototype for Darb intercity bus booking. Front-end only, with data from a local JSON asset.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- Trip search by origin, destination and date, with validation
+- Trip list from `assets/data/trips.json`, showing departure times, prices in EGP and remaining seats
+- Seat selection grid (up to 4 seats)
+- Passenger details form with client-side validation
+- Booking summary with a confirmation animation
+- English and Arabic with RTL layout, switchable from the app bar
 
-A few resources to get you started if this is your first Flutter project:
+## Project structure
+lib/
+models/ trip.dart, route_args.dart
+screens/ search, trips, seats, passenger, summary
+widgets/ trip_card.dart
+utils/ validators.dart
+routes.dart named routes and argument passing
+app_colors.dart
+assets/
+data/trips.json
+translations/en.json, ar.json
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Run
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Requirements: Flutter SDK (stable channel), an Android emulator or a device.
+
+```bash
+git clone https://github.com/fatmayousry987-cpu/-darb_booking_app.git
+cd darb_booking
+flutter pub get
+flutter run
+```
+
+## Tests
+
+```bash
+flutter test
+```
+
+## Screens and flow
+
+Search → Trips → Seats (returns the chosen seats) → Passenger details → Summary.
