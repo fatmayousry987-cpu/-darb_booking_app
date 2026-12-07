@@ -4,12 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:easy_localization/easy_localization.dart';
 
+import '../app_colors.dart';
+import '../models/route_args.dart';
 import '../models/trip.dart';
-import 'trips_screen.dart';
+import '../routes.dart';
 
 class SearchScreen extends StatefulWidget {
+  const SearchScreen({super.key});
   @override
-  _SearchScreenState createState() => _SearchScreenState();
+  State<SearchScreen> createState() => _SearchScreenState();
 }
 
 class _SearchScreenState extends State<SearchScreen> {
@@ -66,9 +69,10 @@ class _SearchScreenState extends State<SearchScreen> {
     final results = trips
         .where((t) => t.originKey == origin && t.destinationKey == destination)
         .toList();
-    Navigator.push(
+    Navigator.pushNamed(
       context,
-      MaterialPageRoute(builder: (_) => TripsScreen(trips: results)),
+      AppRoutes.trips,
+      arguments: TripsArgs(trips: results),
     );
   }
 
@@ -88,18 +92,18 @@ class _SearchScreenState extends State<SearchScreen> {
             },
             child: Text(
               tr('language_toggle'),
-              style: TextStyle(color: Colors.purple),
+              style: TextStyle(color: AppColors.onPrimary),
             ),
           ),
         ],
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             DropdownButtonFormField<String>(
-              value: origin,
+              initialValue: origin,
               decoration: InputDecoration(
                 labelText: tr('origin'),
                 border: OutlineInputBorder(),
@@ -111,7 +115,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
             SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value: destination,
+              initialValue: destination,
               decoration: InputDecoration(
                 labelText: tr('destination'),
                 border: OutlineInputBorder(),
@@ -133,9 +137,9 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
             if (error != null) ...[
               SizedBox(height: 12),
-              Text(error!, style: TextStyle(color: Colors.red)),
+              Text(error!, style: TextStyle(color: AppColors.error)),
             ],
-            Spacer(),
+            SizedBox(height: 24),
             ElevatedButton(
               onPressed: search,
               child: Padding(

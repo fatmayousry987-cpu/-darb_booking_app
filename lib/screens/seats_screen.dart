@@ -1,23 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
+
+import '../app_colors.dart';
+import '../models/route_args.dart';
 import '../models/trip.dart';
-import 'passenger_screen.dart';
 
 class SeatsScreen extends StatefulWidget {
-  final Trip trip;
+  final SeatsArgs args;
 
-  SeatsScreen({required this.trip});
+  const SeatsScreen({super.key, required this.args});
 
   @override
-  _SeatsScreenState createState() => _SeatsScreenState();
+  State<SeatsScreen> createState() => _SeatsScreenState();
 }
 
 class _SeatsScreenState extends State<SeatsScreen> {
-  List<int> selected = [];
+  final List<int> selected = [];
   String? error;
 
+  Trip get trip => widget.args.trip;
+
   void toggleSeat(int seat) {
-    if (!widget.trip.availableSeats.contains(seat)) return;
+    if (!trip.availableSeats.contains(seat)) return;
     setState(() {
       error = null;
       if (selected.contains(seat)) {
@@ -30,6 +34,15 @@ class _SeatsScreenState extends State<SeatsScreen> {
     });
   }
 
+  void confirmSeats() {
+    if (selected.isEmpty) {
+      setState(() => error = tr('error_select_seat'));
+      return;
+    }
+    // Send the chosen seats back to the trips screen, which opens passenger details.
+    Navigator.pop(context, List<int>.from(selected));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,7 +53,10 @@ class _SeatsScreenState extends State<SeatsScreen> {
           children: [
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: Text(tr('front_of_bus'), style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(
+                tr('front_of_bus'),
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
             SizedBox(height: 8),
             Expanded(
@@ -50,18 +66,18 @@ class _SeatsScreenState extends State<SeatsScreen> {
                   mainAxisSpacing: 8,
                   crossAxisSpacing: 8,
                 ),
-                itemCount: widget.trip.totalSeats,
+                itemCount: trip.totalSeats,
                 itemBuilder: (context, i) {
                   final seat = i + 1;
-                  final available = widget.trip.availableSeats.contains(seat);
+                  final available = trip.availableSeats.contains(seat);
                   final isSelected = selected.contains(seat);
                   Color color;
                   if (!available) {
-                    color = Colors.grey;
+                    color = AppColors.seatUnavailable;
                   } else if (isSelected) {
-                    color = Colors.teal;
+                    color = AppColors.seatSelected;
                   } else {
-                    color = Colors.white;
+                    color = AppColors.seatAvailable;
                   }
                   return InkWell(
                     onTap: () => toggleSeat(seat),
@@ -69,7 +85,10 @@ class _SeatsScreenState extends State<SeatsScreen> {
                       decoration: BoxDecoration(
                         color: color,
                         border: Border.all(
-                            color: available ? Colors.teal : Colors.grey),
+                          color: available
+                              ? AppColors.seatSelected
+                              : AppColors.seatUnavailable,
+                        ),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Center(
@@ -77,8 +96,8 @@ class _SeatsScreenState extends State<SeatsScreen> {
                           '$seat',
                           style: TextStyle(
                             color: available && !isSelected
-                                ? Colors.black
-                                : Colors.white,
+                                ? AppColors.seatText
+                                : AppColors.onPrimary,
                           ),
                         ),
                       ),
@@ -90,30 +109,20 @@ class _SeatsScreenState extends State<SeatsScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                legend(Colors.white, tr('seat_available')),
-                legend(Colors.grey, tr('seat_unavailable')),
-                legend(Colors.teal, tr('seat_selected')),
+                legend(AppColors.seatAvailable, tr('seat_available')),
+                legend(AppColors.seatUnavailable, tr('seat_unavailable')),
+                legend(AppColors.seatSelected, tr('seat_selected')),
               ],
             ),
             SizedBox(height: 8),
-            if (error != null) Text(error!, style: TextStyle(color: Colors.red)),
+            if (error != null)
+              Text(error!, style: TextStyle(color: AppColors.error)),
             Text('${tr('seats_selected')}: ${selected.length}'),
             SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
-                  if (selected.isEmpty) {
-                    setState(() => error = tr('error_select_seat'));
-                    return;
-                  }
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => PassengerScreen(
-                          trip: widget.trip, seats: selected),
-                    ), );
-                },
+                onPressed: confirmSeats,
                 child: Text(tr('next')),
               ),
             ),
@@ -131,7 +140,7 @@ class _SeatsScreenState extends State<SeatsScreen> {
           height: 16,
           decoration: BoxDecoration(
             color: color,
-            border: Border.all(color: Colors.teal),
+            border: Border.all(color: AppColors.seatSelected),
             borderRadius: BorderRadius.circular(4),
           ),
         ),

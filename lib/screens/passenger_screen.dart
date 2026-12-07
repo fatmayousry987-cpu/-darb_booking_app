@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
-import '../models/trip.dart';
-import 'summary_screen.dart';
+import '../app_colors.dart';
+import '../models/route_args.dart';
+import '../routes.dart';
+import '../utils/validators.dart';
 
 class PassengerScreen extends StatefulWidget {
-  final Trip trip;
-  final List<int> seats;
+  final PassengerArgs args;
 
-  PassengerScreen({required this.trip, required this.seats});
+  const PassengerScreen({super.key, required this.args});
 
   @override
-  _PassengerScreenState createState() => _PassengerScreenState();
+  State<PassengerScreen> createState() => _PassengerScreenState();
 }
 
 class _PassengerScreenState extends State<PassengerScreen> {
@@ -22,25 +23,26 @@ class _PassengerScreenState extends State<PassengerScreen> {
   bool termsAccepted = false;
   bool termsError = false;
 
-  final nameRegex = RegExp(r'^[a-zA-Zء-ي\s]{3,}$');
-  final phoneRegex = RegExp(r'^(010|011|012|015)[0-9]{8}$');
-  final emailRegex = RegExp(
-    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-  );
+  @override
+  void dispose() {
+    nameController.dispose();
+    phoneController.dispose();
+    emailController.dispose();
+    super.dispose();
+  }
 
   void confirm() {
     setState(() => termsError = !termsAccepted);
     if (!formKey.currentState!.validate() || !termsAccepted) return;
-    Navigator.push(
+    Navigator.pushNamed(
       context,
-      MaterialPageRoute(
-        builder: (_) => SummaryScreen(
-          trip: widget.trip,
-          seats: widget.seats,
-          name: nameController.text,
-          phone: phoneController.text,
-          email: emailController.text,
-        ),
+      AppRoutes.summary,
+      arguments: SummaryArgs(
+        trip: widget.args.trip,
+        seats: widget.args.seats,
+        name: nameController.text.trim(),
+        phone: phoneController.text.trim(),
+        email: emailController.text.trim(),
       ),
     );
   }
@@ -62,10 +64,10 @@ class _PassengerScreenState extends State<PassengerScreen> {
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
+                  if (value == null || value.trim().isEmpty) {
                     return tr('required_field');
                   }
-                  if (!nameRegex.hasMatch(value)) {
+                  if (!Validators.isValidName(value)) {
                     return tr('error_invalid_name');
                   }
                   return null;
@@ -80,10 +82,10 @@ class _PassengerScreenState extends State<PassengerScreen> {
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
+                  if (value == null || value.trim().isEmpty) {
                     return tr('required_field');
                   }
-                  if (!phoneRegex.hasMatch(value)) {
+                  if (!Validators.isValidPhone(value)) {
                     return tr('error_invalid_phone');
                   }
                   return null;
@@ -98,10 +100,10 @@ class _PassengerScreenState extends State<PassengerScreen> {
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
+                  if (value == null || value.trim().isEmpty) {
                     return tr('required_field');
                   }
-                  if (!emailRegex.hasMatch(value)) {
+                  if (!Validators.isValidEmail(value)) {
                     return tr('error_invalid_email');
                   }
                   return null;
@@ -123,7 +125,7 @@ class _PassengerScreenState extends State<PassengerScreen> {
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     tr('required_field'),
-                    style: TextStyle(color: Colors.red),
+                    style: TextStyle(color: AppColors.error),
                   ),
                 ),
               SizedBox(height: 16),

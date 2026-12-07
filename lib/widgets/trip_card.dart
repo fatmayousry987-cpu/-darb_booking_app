@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
+import '../app_colors.dart';
 import '../models/trip.dart';
-import '../screens/seats_screen.dart';
 
 class TripCard extends StatelessWidget {
   final Trip trip;
+  final VoidCallback onBook;
 
-  TripCard({required this.trip});
+  const TripCard({super.key, required this.trip, required this.onBook});
 
   String formatDuration(int minutes) {
     final h = minutes ~/ 60;
@@ -18,6 +19,7 @@ class TripCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final soldOut = trip.availableSeats.isEmpty;
+    final locale = context.locale.toString();
     return Card(
       margin: EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -35,12 +37,12 @@ class TripCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '${tr('departure_time')}: ${DateFormat.jm(context.locale.toString()).format(trip.departure)}',
+                    '${tr('departure_time')}: ${DateFormat.jm(locale).format(trip.departure)}',
                   ),
                 ),
                 Expanded(
                   child: Text(
-                    '${tr('arrival_time')}: ${DateFormat.jm(context.locale.toString()).format(trip.arrival)}',
+                    '${tr('arrival_time')}: ${DateFormat.jm(locale).format(trip.arrival)}',
                     textAlign: TextAlign.end,
                   ),
                 ),
@@ -52,7 +54,7 @@ class TripCard extends StatelessWidget {
             Text('${tr('price')}: ${trip.price} ${tr('currency')}'),
             SizedBox(height: 4),
             soldOut
-                ? Text(tr('sold_out'), style: TextStyle(color: Colors.red))
+                ? Text(tr('sold_out'), style: TextStyle(color: AppColors.error))
                 : Text(
                     '${tr('remaining_seats')}: ${trip.availableSeats.length}',
                   ),
@@ -60,16 +62,7 @@ class TripCard extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: ElevatedButton(
-                onPressed: soldOut
-                    ? null
-                    : () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => SeatsScreen(trip: trip),
-                          ),
-                        );
-                      },
+                onPressed: soldOut ? null : onBook,
                 child: Text(tr('book_now')),
               ),
             ),
